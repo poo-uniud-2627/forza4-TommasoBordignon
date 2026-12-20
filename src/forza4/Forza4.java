@@ -32,7 +32,11 @@ public class Forza4 {
     /** Quante colonne ha la griglia. */
     public static final int COLONNE = 7;
 
-    // TODO: i campi
+    // TO DO: i campi
+    private final Disco[][] caselle;
+    private Disco turno;
+    private Disco vincitore;
+    private boolean finita;
 
     /**
      * Una partita nuova.
@@ -40,6 +44,10 @@ public class Forza4 {
      */
     public Forza4() {
         // TODO
+        caselle = new Disco[RIGHE][COLONNE];
+        turno = Disco.ROSSO;
+        vincitore = null;
+        finita = false;
     }
 
     /**
@@ -47,7 +55,10 @@ public class Forza4 {
      * ensures: ROSSO o GIALLO; a partita finita null, perché non deve giocare nessuno.
      */
     public Disco getTurno() {
-        return null; // TODO
+        // TODO
+        return turno;
+
+
     }
 
     /**
@@ -57,7 +68,12 @@ public class Forza4 {
      *   fra 0 e 6, lancia IllegalArgumentException.
      */
     public Disco get(int riga, int colonna) {
-        return null; // TODO
+        // TODO
+        if(riga < 0 || riga >= RIGHE || colonna < 0 || colonna >= COLONNE){
+            throw new IllegalArgumentException("casella fuori dalla griglia");
+        }
+
+        return caselle[riga][colonna];
     }
 
     /**
@@ -67,11 +83,16 @@ public class Forza4 {
      *   falso. Non lancia eccezioni: per una colonna che non esiste è falso.
      */
     public boolean isValida(int colonna) {
-        return false; // TODO
+        // TODO
+        if (isFinita() || colonna < 0 || colonna >= COLONNE) {
+            return false;
+        }
+
+        return caselle[RIGHE - 1][colonna] == null;
     }
 
     /**
-     * Lascia cadere un disco di chi ha il turno nella colonna.
+     * Lascia cadere un disco di chi ha il turno nella colonna. 
      * requires: niente (una mossa non valida è gestita qui sotto, con un'eccezione).
      * ensures: se isValida(colonna) è vero, il disco si ferma nella casella libera più in basso della
      *   colonna, e il metodo restituisce la riga di quella casella (0 se la colonna era vuota). Poi:
@@ -80,7 +101,40 @@ public class Forza4 {
      *   Se isValida(colonna) è falso, lancia IllegalArgumentException e la partita non cambia.
      */
     public int gioca(int colonna) {
-        return -1; // TODO
+        if (!isValida(colonna)) {
+            throw new IllegalArgumentException("mossa non valida");
+        }
+
+        int riga = 0;
+        while (caselle[riga][colonna] != null) {
+            riga++;
+        }
+
+        Disco giocatore = turno;
+        caselle[riga][colonna] = giocatore;
+
+        if (quattroInFila(riga, colonna)) {
+            vincitore = giocatore;
+            finita = true;
+            turno = null;
+        } else {
+            boolean grigliaPiena = true;
+            for (int c = 0; c < COLONNE; c++) {
+                if (caselle[RIGHE - 1][c] == null) {
+                    grigliaPiena = false;
+                    break;
+                }
+            }
+
+            if (grigliaPiena) {
+                finita = true;
+                turno = null;
+            } else {
+                turno = giocatore.altro();
+            }
+        }
+
+        return riga;
     }
 
     /**
@@ -88,7 +142,7 @@ public class Forza4 {
      * ensures: il colore di chi ha vinto, o null se non ha vinto nessuno (ancora, o perché è finita pari).
      */
     public Disco getVincitore() {
-        return null; // TODO
+        return vincitore; // TODO
     }
 
     /**
@@ -96,7 +150,7 @@ public class Forza4 {
      * ensures: vero se qualcuno ha vinto, o se la griglia è piena.
      */
     public boolean isFinita() {
-        return false; // TODO
+        return finita; // TODO
     }
 
     // ---------------------------------------------------------------------------------------------
